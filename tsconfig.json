@@ -1,0 +1,5 @@
+{
+  "name": "Sistema de Soporte Técnico M.S.",
+  "description": "Sistema multiusuario de gestión de tickets de soporte técnico con roles de administrador y técnico, persistencia en PostgreSQL y autenticación JWT.",
+  "requestFramePermissions": []
+}

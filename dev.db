@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                Int          @id @default(autoincrement())
+  nombre            String
+  usuario           String       @unique
+  password          String
+  rol               String       @default("TECNICO")
+  activo            Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  notifyOnAssignment   Boolean   @default(true)
+  notifyOnStatusChange Boolean   @default(true)
+  pushSubscription     String?   // JSON string of PushSubscription
+  cierresRealizados Closure[]
+  ticketsAsignados  Ticket[]     @relation("AsignadoA")
+  retirosRealizados Withdrawal[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+}
+
+model Ticket {
+  id           Int         @id @default(autoincrement())
+  ticketNumber String      @unique
+  centro       String
+  nombre       String
+  telefono     String
+  tipo         String
+  descripcion  String
+  estado       String      @default("PENDIENTE")
+  fecha        DateTime    @default(now())
+  visto        Boolean     @default(false)
+  asignadoAId  Int?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  cierre       Closure?
+  asignadoA    User?       @relation("AsignadoA", fields: [asignadoAId], references: [id])
+  retiro       Withdrawal?
+  auditLogs    AuditLog[]
+}
+
+model Withdrawal {
+  id          Int      @id @default(autoincrement())
+  ticketId    Int      @unique
+  tipoEquipo  String
+  descripcion String
+  inventario  String?
+  responsable String
+  tecnicoId   Int
+  fecha       DateTime @default(now())
+  tecnico     User     @relation(fields: [tecnicoId], references: [id])
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+}
+
+model Closure {
+  id                 Int      @id @default(autoincrement())
+  ticketId           Int      @unique
+  trabajosRealizados String
+  observaciones      String
+  repuestos          String?  // Listado de repuestos usados
+  tecnicoId          Int
+  fecha              DateTime @default(now())
+  tecnico            User     @relation(fields: [tecnicoId], references: [id])
+  ticket             Ticket   @relation(fields: [ticketId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  userId    Int?
+  accion    String
+  detalles  String?
+  fecha     DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model SparePart {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique
+  descripcion String?
+  stock       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  mensaje   String
+  leido     Boolean  @default(false)
+  tipo      String   @default("INFO") // INFO, TICKET_ASSIGNED, etc.
+  ticketId  Int?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}

@@ -1,0 +1,49 @@
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const adminPassword = await bcrypt.hash('admin', 10);
+  const tecnicoPassword = await bcrypt.hash('tecnico123', 10);
+
+  // Usuario Administrador solicitado
+  await prisma.user.upsert({
+    where: { usuario: 'admin' },
+    update: {
+      password: adminPassword,
+      rol: 'ADMIN',
+      activo: true
+    },
+    create: {
+      usuario: 'admin',
+      nombre: 'Administrador',
+      password: adminPassword,
+      rol: 'ADMIN',
+      activo: true
+    },
+  });
+
+  // Usuario Técnico para pruebas
+  await prisma.user.upsert({
+    where: { usuario: 'tecnico' },
+    update: {},
+    create: {
+      usuario: 'tecnico',
+      nombre: 'Técnico de Campo',
+      password: tecnicoPassword,
+      rol: 'TECNICO',
+    },
+  });
+
+  console.log('Seed completed');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
